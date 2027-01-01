@@ -83,6 +83,12 @@ Extract and run **`install.bat`** to install both `ViceHook.dll` and Kerosene in
 
 To uninstall, close the game and remove `FocusLoot.asi` from `mods`.
 
+### Optional VISE pause menu
+
+Build from source with the ViceHook 0.29.2 SDK and a [VISE checkout including #740](https://github.com/letilav0/VISE/pull/740). In an x64 Visual Studio 2022 developer prompt run `build-vise.cmd C:\ViceHook\SDK C:\VISE`. This runs eight offline suites. Copy both `build\FocusLoot.asi` and `build\FocusLoot.VISE.asi` into the VISE plugins folder. Keep only one gameplay copy. The companion owns the pause page while ViceHook manages gameplay and hooks.
+
+With the VISE ViceHook bridge and no Kerosene, open **Pause → VISE Plugins → FocusLoot**. Back out to release the page. Reopening while paused preserves edits. Resume to apply and save changed options to `FocusLoot.ini` beside `ViceHook.dll`. Language, WallQuery and HudLayers remain startup options. Older hosts without the page-close callback retain INI controls. Kerosene installations use their existing menu instead.
+
 ## In-Game Controls
 
 | Control | Action |
