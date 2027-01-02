@@ -16,7 +16,7 @@
 #include "Layers.h"
 #include "WallQuery.h"
 
-KEROSENE_ADDON_MANIFEST("local.focusloot", "FocusLoot · 专注拾取", "3.1.3-test", 1);
+KEROSENE_ADDON_MANIFEST("local.focusloot", "FocusLoot · 专注拾取", "3.2.0", 1);
 
 namespace nativefocus {
 using ResolvePed = void* (*)(const Entity*);
@@ -254,7 +254,7 @@ bool start() {
     menu.ready=true;
     char line[220]{};
     std::snprintf(line,sizeof(line),
-        "[FocusLoot] 3.1.3-test hybrid ready. %s. End toggles. WallQuery=%d. Native HUD lifetime=%llu ms.",
+        "[FocusLoot] 3.2.0 hybrid ready. %s. End toggles. WallQuery=%d. Native HUD lifetime=%llu ms.",
         menu.mode==Menu::Mode::Standalone?"ViceHook standalone":"Kerosene addon",
         int(useWallQuery),static_cast<unsigned long long>(lifetimeMs));
     logLine(line);

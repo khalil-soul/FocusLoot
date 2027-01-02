@@ -89,7 +89,7 @@ void VISE_CALL tick(void*,double) {
 VISE_PLUGIN_ENTRY(const vise_host_api_v1* h,vise_plugin_info_v1* info) {
     if (!info || !vise_host_compatible(h) || !h->register_tick || !h->unregister_tick ||
         !h->register_pause_entry || !h->unregister_pause_entry || !h->log) return VISE_ERR_ABI_MISMATCH;
-    *info={sizeof(*info),VISE_ABI_MAJOR,VISE_ABI_MINOR,view("FocusLoot.VISE"),view("1.0.0"),view("FocusLoot")};
+    *info={sizeof(*info),VISE_ABI_MAJOR,VISE_ABI_MINOR,view("FocusLoot.VISE"),view("3.2.0"),view("FocusLoot")};
     host=h;
     return h->register_tick(h->ctx,tick,nullptr,&ticker);
 }

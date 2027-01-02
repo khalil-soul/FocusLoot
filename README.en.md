@@ -4,14 +4,14 @@
 
 **Through-wall loot markers and outline enhancement for GTA VI Story Mode Focus Mode.**
 
-[![Release](https://img.shields.io/github/v/release/blakceyes/FocusLoot?style=flat-square&color=2ea44f)](https://github.com/blakceyes/FocusLoot/releases/latest)
+[![Release](https://img.shields.io/github/v/release/khalil-soul/FocusLoot?style=flat-square&color=2ea44f)](https://github.com/khalil-soul/FocusLoot/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078d4?style=flat-square)](#requirements)
 [![Target](https://img.shields.io/badge/target-VODKA%20%C2%B7%20Xbox%201.0.2.1-555555?style=flat-square)](#requirements)
 [![Kerosene](https://img.shields.io/badge/Kerosene-Addon%20ABI%201.1-7952b3?style=flat-square)](#in-game-controls)
 
 [简体中文](README.md) · **English**
 
-[Download v3.1.3](https://github.com/blakceyes/FocusLoot/releases/download/v3.1.3/FocusLoot-v3.1.3-win64.zip) · [Release Notes & SHA-256](https://github.com/blakceyes/FocusLoot/releases/tag/v3.1.3)
+[Download v3.2.0](https://github.com/khalil-soul/FocusLoot/releases/download/v3.2.0/FocusLoot-v3.2.0-win64.zip) · [Release Notes & SHA-256](https://github.com/khalil-soul/FocusLoot/releases/tag/v3.2.0)
 
 </div>
 
@@ -28,6 +28,12 @@ FocusLoot is a native C++ ViceHook plugin (`.asi`) for **GTA VI Story Mode**. Wh
 - **Safe version validation** — Checks game build ID and 27 native routine fingerprints on startup (including 3 optional wall-query checks); falls back cleanly if mismatched.
 - **Standalone or hosted** — Works out of the box with ViceHook alone via `FocusLoot.ini`, or with Kerosene for live in-game controls.
 
+### New in 3.2.0
+
+- Adjust 12 settings in **Pause → VISE Plugins → FocusLoot**, including outline strength, marker range, marker shape and loot categories. Thanks to [@garbagexbag](https://github.com/garbagexbag) for contributing the pause menu in [PR #1](https://github.com/khalil-soul/FocusLoot/pull/1).
+- Reopen the page while paused to see your pending changes. Resume to apply and save edited options. If a menu item expires, FocusLoot keeps the edits it could read and limits automatic retries.
+- Existing ViceHook and Kerosene installations can keep their settings and installation layout.
+
 ### New in 3.1.3
 
 - **Fixed fully occluded loot not showing through walls**: Added `WallQuery` (default `1`), polling up to `512` loaded objects within `20 m` every `150 ms` during Focus Mode to catch cash, drugs, confirmed safes/lockboxes, jewelry, and collectibles with no native highlight submission.
@@ -40,12 +46,15 @@ FocusLoot is a native C++ ViceHook plugin (`.asi`) for **GTA VI Story Mode**. Wh
 | Component | Version | Required |
 | --- | --- | --- |
 | Game Build | VODKA Windows x64 port (Xbox Series `1.0.2.1`) | Yes |
-| [ViceHook](https://github.com/0x000NULL/vicehook/releases) | `0.14.2` or newer (offline checks with `0.14.2`, `0.20.0` and `0.29.2`) | Yes |
+| [ViceHook](https://github.com/0x000NULL/vicehook/releases) | `0.14.2` or newer (offline checks with `0.14.2`, `0.20.0` and `0.29.2`) | Standard setup only. VISE includes its own bridge. |
 | [Kerosene](https://github.com/ACDevkit/Kerosene/releases) | `0.13.5-alpha` or newer (tested up to `0.14.0-alpha`) | Optional (in-game menu) |
+| [VISE](https://github.com/letilav0/VISE/releases/tag/v1.3.0) | The pause menu requires `1.2.6` or newer. Tested with `1.3.0`. | Optional (pause menu) |
 
 > Other game builds are unverified. If compatibility checks fail, FocusLoot logs a warning and leaves vanilla Focus Mode untouched.
 
 ## Installation
+
+**Using VISE? Skip to the [VISE pause menu instructions](#optional-vise-pause-menu).** The two steps below cover standard ViceHook and Kerosene installations. Choose one setup and keep only one copy of the gameplay plugin.
 
 ### Step 1: Install Prerequisites (ViceHook & Optional Kerosene)
 
@@ -74,7 +83,7 @@ Extract and run **`install.bat`** to install both `ViceHook.dll` and Kerosene in
 
 ### Step 2: Install FocusLoot
 
-1. Download [`FocusLoot-v3.1.3-win64.zip`](https://github.com/blakceyes/FocusLoot/releases/download/v3.1.3/FocusLoot-v3.1.3-win64.zip) from the [latest release](https://github.com/blakceyes/FocusLoot/releases/latest).
+1. Download [`FocusLoot-v3.2.0-win64.zip`](https://github.com/khalil-soul/FocusLoot/releases/download/v3.2.0/FocusLoot-v3.2.0-win64.zip) from the [latest release](https://github.com/khalil-soul/FocusLoot/releases/latest).
 2. Extract **`FocusLoot.asi`** into VODKA's `mods` directory next to `ViceHook.dll`.
    - **Upgrading:** Replace `FocusLoot.asi` and keep your existing `FocusLoot.ini` and Kerosene settings. All v3.1.x saved menu values carry over automatically.
    - **Standalone defaults (optional):** Copy `FocusLoot.example.ini` into `mods` as `FocusLoot.ini` if you want to customize defaults without Kerosene.
@@ -85,19 +94,21 @@ To uninstall, close the game and remove `FocusLoot.asi` from `mods`.
 
 ### Optional VISE pause menu
 
-The pause page requires the close callback introduced in [VISE 1.2.6](https://github.com/letilav0/VISE/releases/tag/v1.2.6). Build with the ViceHook 0.29.2 SDK and VISE sources matching your runner. In an x64 Visual Studio 2022 developer prompt run `build-vise.cmd C:\ViceHook\SDK C:\VISE`. This runs eight offline suites. Copy both `build\FocusLoot.asi` and `build\FocusLoot.VISE.asi` into the VISE plugins folder. Keep only one gameplay copy. The companion owns the pause page while ViceHook manages gameplay and hooks.
+1. Close the game. Follow the [VISE setup guide](https://github.com/letilav0/VISE/blob/v1.3.0/docs/compat-layer.md) to use its bundled `ViceHook.dll`. Enable `enable_overlay = true` in `vise.ini`. If Kerosene is loaded, FocusLoot keeps its F4 menu.
+2. From the [v3.2.0 archive](https://github.com/khalil-soul/FocusLoot/releases/download/v3.2.0/FocusLoot-v3.2.0-win64.zip), copy the top-level `FocusLoot.asi` and `optional/FocusLoot.VISE.asi` directly into the same VISE `plugins` folder. Check for duplicate copies in `mods`.
+3. Keep your existing `FocusLoot.ini` beside `ViceHook.dll`. On a new installation, you can copy and rename `FocusLoot.example.ini`. Set `Language=2` under `[FocusLoot]` for Simplified Chinese.
+4. In Story Mode, open **Pause → VISE Plugins → FocusLoot**. Resume to apply changes and save them to the INI. Language, `WallQuery` and `HudLayers` remain startup options.
 
-To verify the gameplay plugin, run `python tools/check.py --sdk C:\ViceHook\SDK --loader C:\VISE-Runner\ViceHook.dll` with the path to your installed VISE bridge. Run `python -m unittest discover -s tests` to test the dependency and export checks for both compilers.
-
-With the VISE ViceHook bridge and no Kerosene, open **Pause → VISE Plugins → FocusLoot**. Back out to release the page. Reopening while paused preserves edits. Resume to apply and save changed options to `FocusLoot.ini` beside `ViceHook.dll`. Language, WallQuery and HudLayers remain startup options. Older hosts without the page-close callback retain INI controls. Kerosene installations use their existing menu instead.
+If the entry is missing, look for `[FocusLoot] VISE settings ready` in `vise.log`. Older VISE hosts without the close callback retain INI controls. To remove the pause menu, close the game and remove `FocusLoot.VISE.asi`.
 
 ## In-Game Controls
 
 | Control | Action |
 | --- | --- |
+| **Pause → VISE Plugins → FocusLoot** | Adjust 12 settings and resume to save |
 | **F4 → Addons → FocusLoot · 专注拾取** | Open the Kerosene settings page |
 | **End** | Temporarily toggle between enhanced and original view (not saved) |
-| **Insert** | Reload ViceHook plugins (exit Focus Mode first) |
+| **Insert** (standard ViceHook) | Reload ViceHook plugins (exit Focus Mode first) |
 
 - **Can't see the menu page?** Check **Settings → Advanced → Addon Settings** in Kerosene and make sure addons and FocusLoot are enabled.
 - **Markers only / outlines only:** Set **Outline strength** to `0%` for markers only, or turn off **HUD markers** to keep only boosted outlines. Kerosene's **Clean mode** also hides HUD markers automatically.
@@ -113,7 +124,7 @@ With the VISE ViceHook bridge and no Kerosene, open **Pause → VISE Plugins →
 
 ## Configuration
 
-Without Kerosene, FocusLoot runs standalone using `mods/FocusLoot.ini` (see [`FocusLoot.example.ini`](FocusLoot.example.ini)). All boolean switches use `1` (on) or `0` (off).
+Without Kerosene, FocusLoot reads `FocusLoot.ini` beside `ViceHook.dll`, typically `mods/FocusLoot.ini` on standard installations. See [`FocusLoot.example.ini`](FocusLoot.example.ini). All boolean switches use `1` (on) or `0` (off).
 
 | Key | Default | Description |
 | --- | --- | --- |
@@ -140,11 +151,13 @@ When Kerosene's **Save addon values** option is enabled, menu choices are persis
 - **Focus decides which items are available.** `RadiusMeters` filters markers by their distance from the player. Even at `1000 m`, markers require a native highlight and a valid position in the camera view.
 - **Category edge cases.** Drugs are classified by native highlight type and model hash, so sellability cannot be verified per item. Some safes use the game's cash highlight group and appear in mint green.
 - **Marker expiry & budget.** Markers clear on the game's clear signal or expire ~240 ms after updates stop. Empty safes may remain marked if the game continues highlighting them. Up to 24 targets are projected and up to 16 markers are drawn per frame; distance labels may overlap in dense clusters.
-- **Troubleshooting.** Search `mods/ViceHook.log` for `[FocusLoot]`. Seeing `3.1.3-test hybrid ready` confirms compatibility checks passed and the plugin initialized cleanly.
+- **Troubleshooting.** Search `mods/ViceHook.log` for `[FocusLoot]`. Seeing `3.2.0 hybrid ready` confirms compatibility checks passed and the plugin initialized cleanly.
 
 ## Building from Source
 
-Requires **PowerShell 7.2+**, 64-bit **MinGW-w64** (verified with GCC 8.1.0 POSIX / SEH) on `PATH`, and the **ViceHook SDK** (verified with 0.14.2 and 0.29.2) (`SDK/` in the repository root, or passed via `-ViceHookSdk` / `VICEHOOK_SDK`). No game files are required to build.
+**Both plugins** require Visual Studio 2022, the ViceHook 0.29.2 SDK and the VISE sources matching your runner. Run `build-vise.cmd C:\ViceHook\SDK C:\VISE` in an x64 developer prompt. It runs eight offline suites and produces `build\FocusLoot.asi` and `build\FocusLoot.VISE.asi`. Run `python -m unittest discover -s tests` for the dependency and export checks for both compilers.
+
+To build **only the gameplay plugin**, use **PowerShell 7.2+**, 64-bit **MinGW-w64** (verified with GCC 8.1.0 POSIX / SEH) on `PATH`, and the **ViceHook SDK** (verified with 0.14.2 and 0.29.2). Put the SDK in `SDK/` in the repository root or specify it with `-ViceHookSdk` or `VICEHOOK_SDK`. No game files are required to build.
 
 ```powershell
 pwsh -NoProfile -File ./build.ps1
@@ -160,7 +173,8 @@ python tools/check.py --sdk ./SDK --loader "path/to/mods/ViceHook.dll"
 
 ## Third-Party Components
 
+- **[VISE](https://github.com/letilav0/VISE)** — Optional native pause menu and ViceHook compatibility bridge ([MIT License](licenses/VISE.txt)).
 - **[ViceHook](https://github.com/0x000NULL/vicehook)** — Script runtime and HUD drawing API ([MIT License](licenses/ViceHook.txt), [Notice](licenses/ViceHook-NOTICE.md)).
 - **[Kerosene Addon API](https://github.com/ACDevkit/Kerosene/blob/v0.13.5-alpha/docs/ADDONS.md)** — In-game settings menu and value persistence; bundles [`kerosene_addon.h`](src/kerosene/kerosene_addon.h) from `0.13.5-alpha` ([MIT License](licenses/Kerosene.txt)).
 
-Release archives contain only FocusLoot, the example configuration, documentation, and third-party notices. Install the game, ViceHook, and (optionally) Kerosene separately.
+Release archives contain the gameplay plugin, optional VISE companion, example configuration, documentation and third-party notices. Install the game and your chosen loader separately.

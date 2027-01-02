@@ -4,14 +4,14 @@
 
 **GTA VI 单机故事模式专注拾取增强插件：隔墙标记与原生轮廓增强。**
 
-[![Release](https://img.shields.io/github/v/release/blakceyes/FocusLoot?style=flat-square&color=2ea44f)](https://github.com/blakceyes/FocusLoot/releases/latest)
+[![Release](https://img.shields.io/github/v/release/khalil-soul/FocusLoot?style=flat-square&color=2ea44f)](https://github.com/khalil-soul/FocusLoot/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078d4?style=flat-square)](#环境要求)
 [![Target](https://img.shields.io/badge/target-VODKA%20%C2%B7%20Xbox%201.0.2.1-555555?style=flat-square)](#环境要求)
 [![Kerosene](https://img.shields.io/badge/Kerosene-Addon%20ABI%201.1-7952b3?style=flat-square)](#游戏内操作与使用说明)
 
 **简体中文** · [English](README.en.md)
 
-[下载 v3.1.3](https://github.com/blakceyes/FocusLoot/releases/download/v3.1.3/FocusLoot-v3.1.3-win64.zip) · [版本说明与 SHA-256 校验](https://github.com/blakceyes/FocusLoot/releases/tag/v3.1.3)
+[下载 v3.2.0](https://github.com/khalil-soul/FocusLoot/releases/download/v3.2.0/FocusLoot-v3.2.0-win64.zip) · [版本说明与 SHA-256 校验](https://github.com/khalil-soul/FocusLoot/releases/tag/v3.2.0)
 
 </div>
 
@@ -28,6 +28,12 @@ FocusLoot 是一款基于 ViceHook 的原生 C++ 插件（`.asi`），适用于 
 - **安全版本校验** — 启动时自动核对游戏版本与 27 处原生专注函数指纹（含 3 处可选隔墙查询校验），不匹配时自动保留原版渲染或自动退回纯原生高亮模式。
 - **独立运行或集成菜单** — 仅安装 ViceHook 即可通过 `FocusLoot.ini` 独立运行；配合 Kerosene 可在游戏内实时调整标记和轮廓。
 
+### 3.2.0 更新
+
+- 使用 VISE 时，可以在 **暂停 → VISE Plugins → FocusLoot** 调整 12 项设置，包括轮廓强度、标记范围、形状和物品类别。感谢 [@garbagexbag](https://github.com/garbagexbag) 在 [PR #1](https://github.com/khalil-soul/FocusLoot/pull/1) 中贡献暂停菜单。
+- 暂停期间退出再打开页面，修改仍会保留。恢复游戏后，插件只保存改动过的设置。菜单项失效时，插件保留能读取的修改，并限制自动重试次数。
+- 使用 ViceHook 或 Kerosene 的玩家可以沿用现有安装方式和配置。
+
 ### 3.1.3 更新
 
 - **修复完全遮挡时无法隔墙显示标记的问题**：新增 `WallQuery`（默认 `1`），开启专注模式时每 `150 ms` 查询玩家周围 `20 m` 内最多 `512` 个已加载物体，补查无原生高亮提交的战利品（现金、药物、已确认保险箱/锁箱、珠宝、收藏品）。
@@ -40,12 +46,15 @@ FocusLoot 是一款基于 ViceHook 的原生 C++ 插件（`.asi`），适用于 
 | 组件 | 版本要求 | 是否必需 |
 | --- | --- | --- |
 | 游戏版本 | VODKA Windows x64 移植版（Xbox Series `1.0.2.1`） | 必需 |
-| [ViceHook](https://github.com/0x000NULL/vicehook/releases) | `0.14.2` 或更新版本（已离线检查 `0.14.2`、`0.20.0` 和 `0.29.2`） | 必需 |
+| [ViceHook](https://github.com/0x000NULL/vicehook/releases) | `0.14.2` 或更新版本（已离线检查 `0.14.2`、`0.20.0` 和 `0.29.2`） | 常规安装需要，VISE 自带兼容层 |
 | [Kerosene](https://github.com/ACDevkit/Kerosene/releases) | `0.13.5-alpha` 或更新版本（已验证至 `0.14.0-alpha`） | 可选（游戏内菜单） |
+| [VISE](https://github.com/letilav0/VISE/releases/tag/v1.3.0) | 暂停菜单需要 `1.2.6` 或更新版本，已在 `1.3.0` 实测 | 可选（暂停菜单） |
 
 > 其他游戏版本未经验证。若兼容性检查失败，插件会在日志中记录提示并保持原版专注显示。
 
 ## 安装教程
+
+**使用 VISE 的玩家请直接看[暂停菜单安装步骤](#可选的-vise-暂停菜单)。** 以下两步适用于常规 ViceHook 和 Kerosene 安装。两种方式只选一种，主插件只保留一份。
 
 ### 第一步：安装前置插件（ViceHook 与可选的 Kerosene）
 
@@ -79,7 +88,7 @@ FocusLoot 是一款基于 ViceHook 的原生 C++ 插件（`.asi`），适用于 
 
 ### 第二步：安装 FocusLoot 模组
 
-1. 前往 [FocusLoot 最新发布页](https://github.com/blakceyes/FocusLoot/releases/latest) 下载 [`FocusLoot-v3.1.3-win64.zip`](https://github.com/blakceyes/FocusLoot/releases/download/v3.1.3/FocusLoot-v3.1.3-win64.zip)。
+1. 前往 [FocusLoot 最新发布页](https://github.com/khalil-soul/FocusLoot/releases/latest) 下载 [`FocusLoot-v3.2.0-win64.zip`](https://github.com/khalil-soul/FocusLoot/releases/download/v3.2.0/FocusLoot-v3.2.0-win64.zip)。
 2. 解压后将 **`FocusLoot.asi`** 放入游戏兼容层的 `mods` 目录，与 `ViceHook.dll` 放在同一级。
    - **升级安装：** 直接覆盖旧的 `FocusLoot.asi`，保留已有的 `FocusLoot.ini` 与 Kerosene 配置，v3.1.x 保存的菜单选项会自动继承。
    - **无 Kerosene 自定义默认项（可选）：** 将压缩包内的 `FocusLoot.example.ini` 复制到 `mods` 目录并重命名为 `FocusLoot.ini`。
@@ -105,20 +114,22 @@ FocusLoot 是一款基于 ViceHook 的原生 C++ 插件（`.asi`），适用于 
 
 ### 可选的 VISE 暂停菜单
 
-暂停菜单需要 [VISE 1.2.6](https://github.com/letilav0/VISE/releases/tag/v1.2.6) 引入的页面关闭回调。使用 ViceHook 0.29.2 SDK 和对应版本的 VISE 源码，在 Visual Studio 2022 x64 开发者命令提示符中运行 `build-vise.cmd C:\ViceHook\SDK C:\VISE`。通过八组离线测试后，将 `build\FocusLoot.asi` 和 `build\FocusLoot.VISE.asi` 一起放入 VISE 的 `plugins` 目录。主插件只保留一份，由 ViceHook 管理游戏逻辑和挂钩，配套插件负责暂停菜单。
+1. 关闭游戏。按 [VISE 安装指南](https://github.com/letilav0/VISE/blob/v1.3.0/docs/compat-layer.md) 使用其自带的 `ViceHook.dll`，并确认 `vise.ini` 中有 `enable_overlay = true`。如果加载了 Kerosene，FocusLoot 会继续使用原有的 F4 菜单。
+2. 从 [v3.2.0 压缩包](https://github.com/khalil-soul/FocusLoot/releases/download/v3.2.0/FocusLoot-v3.2.0-win64.zip) 取出根目录的 `FocusLoot.asi` 和 `optional/FocusLoot.VISE.asi`，把这两个文件直接放在同一个 `plugins` 目录下。检查 `mods` 中没有重复的主插件。
+3. 需要中文菜单时，在 `ViceHook.dll` 旁的 `FocusLoot.ini` 中将 `[FocusLoot]` 下的 `Language` 设为 `2`。首次安装可复制 `FocusLoot.example.ini` 并改名。已有配置请保留。
+4. 进入故事模式，打开 **暂停 → VISE Plugins → FocusLoot**。恢复游戏后设置生效，并保存到上述 INI。语言、`WallQuery` 和 `HudLayers` 仍在启动时读取。
 
-可用 `python tools/check.py --sdk C:\ViceHook\SDK --loader C:\VISE-Runner\ViceHook.dll` 校验主插件。请将 `--loader` 指向实际安装的 VISE 兼容层。运行 `python -m unittest discover -s tests` 可测试两种编译器的依赖和导出校验规则。
-
-使用 VISE 的 ViceHook 兼容层且未安装 Kerosene 时，打开 **暂停 → VISE Plugins → FocusLoot**。退出页面即释放菜单资源，暂停期间再次打开仍保留修改。恢复游戏后生效并保存到 ViceHook.dll 旁的 `FocusLoot.ini`。语言、WallQuery 和 HudLayers 仍在启动时读取。缺少页面关闭回调的旧版仍可使用 INI，安装 Kerosene 时使用原有菜单。
+找不到入口时，在 `vise.log` 中搜索 `[FocusLoot] VISE settings ready`。旧版 VISE 缺少页面关闭回调时仍可使用 INI。要卸载暂停菜单，只需关闭游戏并移除 `FocusLoot.VISE.asi`。
 
 ## 游戏内操作与使用说明
 
 | 操作 | 说明 |
 | --- | --- |
 | **进入游戏原版专注模式** | 自动增强被遮挡的原生轮廓，并在目标上显示彩色隔墙屏幕标记 |
+| **暂停 → VISE Plugins → FocusLoot** | 在 VISE 中调整 12 项设置，恢复游戏后保存 |
 | **F4 → 扩展 → FocusLoot · 专注拾取** | 打开 Kerosene 插件设置页，实时调节开关、范围、透明度、形状与颜色过滤 |
 | **End** | 临时切回原版视角，再按一次恢复增强（临时状态不保存） |
-| **Insert** | 重载全部 ViceHook 插件（修改 `FocusLoot.ini` 或更新插件后使用；建议先退出专注） |
+| **Insert**（常规 ViceHook） | 重载全部 ViceHook 插件，建议先退出专注 |
 
 - **找不到插件页面？** 请在 Kerosene 中打开 **设置 → 高级 → 扩展设置**，确认扩展总开关和 FocusLoot 开关均已开启。
 - **单看标记或单看轮廓：** 将 **原生轮廓强度** 设为 `0%` 可只看隔墙标记；关闭 **屏幕标记** 可只看原生增强轮廓。开启 Kerosene 的 **纯净模式** 时也会自动隐藏屏幕标记。
@@ -134,7 +145,7 @@ FocusLoot 是一款基于 ViceHook 的原生 C++ 插件（`.asi`），适用于 
 
 ## 配置项（`FocusLoot.ini`）
 
-未安装 Kerosene 时，插件会读取 `mods/FocusLoot.ini`（参考模板 [`FocusLoot.example.ini`](FocusLoot.example.ini)）。开关项统一使用 `1`（开启）或 `0`（关闭）。
+未安装 Kerosene 时，插件会读取 `ViceHook.dll` 旁的 `FocusLoot.ini`（常规安装为 `mods/FocusLoot.ini`，参考模板 [`FocusLoot.example.ini`](FocusLoot.example.ini)）。开关项统一使用 `1`（开启）或 `0`（关闭）。
 
 | 设置项 | 默认值 | 说明 |
 | --- | --- | --- |
@@ -162,13 +173,15 @@ FocusLoot 是一款基于 ViceHook 的原生 C++ 插件（`.asi`），适用于 
 - **物品分类边界。** 药物按原版高亮类型和模型哈希判定，无法确认每件物品能否出售；部分保险箱沿用游戏的现金高亮组，会显示为浅绿。
 - **标记过期与绘制预算。** 收到原版清除信号后标记立即移除，游戏停止更新高亮后约 240 毫秒自动过期；若游戏继续高亮已搜空的保险箱，标记仍可能保留。每帧最多投影 24 个目标、绘制 16 个标记，密集区域的距离文字可能存在重叠。
 - **常见问题排查：**
-  1. **插件未生效 / 没反应**：查看 `mods/ViceHookLoader.log` 确认 `ViceHook.dll` 已加载；再在 `mods/ViceHook.log` 中搜索 `FocusLoot.asi` 与 `[FocusLoot]`，看到 `3.1.3-test hybrid ready` 即表示已通过兼容性检查并完成初始化。
+  1. **插件未生效 / 没反应**：查看 `mods/ViceHookLoader.log` 确认 `ViceHook.dll` 已加载；再在 `mods/ViceHook.log` 中搜索 `FocusLoot.asi` 与 `[FocusLoot]`，看到 `3.2.0 hybrid ready` 即表示已通过兼容性检查并完成初始化。
   2. **按 F4 没看到菜单**：确认已安装 Kerosene 且未按 **End** 切回原版，并在 **设置 → 高级 → 扩展设置** 中开启 FocusLoot。
   3. **修改 INI 后没变化**：确认已保存文件并在退出专注后按 **Insert** 重载插件；若同时安装了 Kerosene 并开启了 **保存扩展值**，则以 `values.ini` 中的菜单设置为准。
 
 ## 从源码构建
 
-需要 **PowerShell 7.2+**、64 位 **MinGW-w64**（已验证 GCC 8.1.0 POSIX / SEH，需在 `PATH` 中）以及 **ViceHook SDK**（已验证 0.14.2 和 0.29.2，可放在仓库根目录 `SDK/`，或通过 `-ViceHookSdk` / `VICEHOOK_SDK` 指定）。构建过程无需游戏文件。
+**构建两个插件**需要 Visual Studio 2022、ViceHook 0.29.2 SDK 和对应版本的 VISE 源码。在 x64 开发者命令提示符中运行 `build-vise.cmd C:\ViceHook\SDK C:\VISE`。通过八组离线测试后会生成 `build\FocusLoot.asi` 和 `build\FocusLoot.VISE.asi`。用 `python -m unittest discover -s tests` 可另行验证两种编译器的依赖和导出校验规则。
+
+**仅构建主插件**时可使用 **PowerShell 7.2+**、64 位 **MinGW-w64**（已验证 GCC 8.1.0 POSIX / SEH，需在 `PATH` 中）以及 **ViceHook SDK**（已验证 0.14.2 和 0.29.2，可放在仓库根目录 `SDK/`，或通过 `-ViceHookSdk` / `VICEHOOK_SDK` 指定）。构建过程无需游戏文件。
 
 ```powershell
 pwsh -NoProfile -File ./build.ps1
@@ -184,7 +197,8 @@ python tools/check.py --sdk ./SDK --loader "path/to/mods/ViceHook.dll"
 
 ## 第三方组件与许可
 
+- **[VISE](https://github.com/letilav0/VISE)** — 提供可选的原生暂停菜单和 ViceHook 兼容层（[MIT 许可](licenses/VISE.txt)）。
 - **[ViceHook](https://github.com/0x000NULL/vicehook)** — 提供脚本运行与 HUD 绘制接口（[MIT 许可](licenses/ViceHook.txt)、[第三方声明](licenses/ViceHook-NOTICE.md)）。
 - **[Kerosene 扩展接口](https://github.com/ACDevkit/Kerosene/blob/v0.13.5-alpha/docs/ADDONS.md)** — 提供游戏内菜单与选项持久化；源码包含 `0.13.5-alpha` 头文件 [`kerosene_addon.h`](src/kerosene/kerosene_addon.h)（[MIT 许可](licenses/Kerosene.txt)）。
 
-发布压缩包仅包含 FocusLoot 插件、配置模板、说明文档和第三方声明，请另行安装游戏、ViceHook 及可选的 Kerosene。
+发布压缩包仅含 FocusLoot 主插件、可选的 VISE 配套插件、配置模板、说明文档和第三方声明。游戏和加载器需要另行安装。
