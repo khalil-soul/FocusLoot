@@ -105,7 +105,9 @@ FocusLoot 是一款基于 ViceHook 的原生 C++ 插件（`.asi`），适用于 
 
 ### 可选的 VISE 暂停菜单
 
-使用 ViceHook 0.29.2 SDK 和包含 [#740](https://github.com/letilav0/VISE/pull/740) 的 VISE 源码，在 Visual Studio 2022 x64 开发者命令提示符中运行 `build-vise.cmd C:\ViceHook\SDK C:\VISE`。通过八组离线测试后，将 `build\FocusLoot.asi` 和 `build\FocusLoot.VISE.asi` 一起放入 VISE 的 plugins 目录。主插件只保留一份，由 ViceHook 管理游戏逻辑和挂钩，配套插件负责暂停菜单。
+暂停菜单需要 [VISE 1.2.6](https://github.com/letilav0/VISE/releases/tag/v1.2.6) 引入的页面关闭回调。使用 ViceHook 0.29.2 SDK 和对应版本的 VISE 源码，在 Visual Studio 2022 x64 开发者命令提示符中运行 `build-vise.cmd C:\ViceHook\SDK C:\VISE`。通过八组离线测试后，将 `build\FocusLoot.asi` 和 `build\FocusLoot.VISE.asi` 一起放入 VISE 的 `plugins` 目录。主插件只保留一份，由 ViceHook 管理游戏逻辑和挂钩，配套插件负责暂停菜单。
+
+可用 `python tools/check.py --sdk C:\ViceHook\SDK --loader C:\VISE-Runner\ViceHook.dll` 校验主插件。请将 `--loader` 指向实际安装的 VISE 兼容层。运行 `python -m unittest discover -s tests` 可测试两种编译器的依赖和导出校验规则。
 
 使用 VISE 的 ViceHook 兼容层且未安装 Kerosene 时，打开 **暂停 → VISE Plugins → FocusLoot**。退出页面即释放菜单资源，暂停期间再次打开仍保留修改。恢复游戏后生效并保存到 ViceHook.dll 旁的 `FocusLoot.ini`。语言、WallQuery 和 HudLayers 仍在启动时读取。缺少页面关闭回调的旧版仍可使用 INI，安装 Kerosene 时使用原有菜单。
 

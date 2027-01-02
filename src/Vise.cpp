@@ -45,16 +45,25 @@ void VISE_CALL tick(void*,double) {
     }
     Values batch;
     uint32_t edits;
+    vise_status_t warning;
     {
         std::lock_guard lock(menu.mutex);
         if (menu.opening) return;
-        if (menu.collecting) menu.collect();
-        else if (menu.cleanup) menu.release();
-        if (menu.collecting || menu.cleanup) { retry=now+1000; return; }
-        if (!menu.dirty && (menu.page || now<refresh)) return;
+        if (menu.retryPending()) retry=now+1000;
+        if (menu.collecting) return;
+        // Cleanup can be retried independently once all readable edits are in memory.
+        if (!menu.dirty && menu.warning==VISE_OK && (menu.page || now<refresh)) return;
+        warning=menu.warning;
+        menu.warning=VISE_OK;
         batch=menu.values;
         edits=menu.dirty;
         menu.dirty=0;
+    }
+    if (warning!=VISE_OK) {
+        char line[128];
+        std::snprintf(line,sizeof(line),"[FocusLoot] VISE settings page error: %s. Retaining readable edits.",
+                      vise_status_name(warning));
+        host->log(host->ctx,VISE_LOG_WARN,view(line));
     }
     bool chinese=false;
     const int result=sync(batch,chinese,edits);

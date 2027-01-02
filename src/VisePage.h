@@ -11,6 +11,9 @@ struct VisePage {
     bool chinese=false,opening=false,collecting=false,cleanup=false;
     uint32_t page=0,watched=0,dirty=0;
     std::array<uint32_t,std::size(controls)> rows{};
+    static constexpr unsigned maxRetries=3;
+    unsigned readRetries=0,destroyRetries=0;
+    vise_status_t warning=VISE_OK;
 
     bool supported() const {
         return ui.version==VISE_GAMEUI_API_VERSION && ui.available &&
@@ -54,9 +57,24 @@ struct VisePage {
         }
         return true;
     }
+    void forgetPage() {
+        // Keep watched for shutdown, and keep pending values across visits.
+        page=0;
+        rows={};
+        collecting=cleanup=false;
+        readRetries=destroyRetries=0;
+    }
     void release() {
-        cleanup=page && ui.settings_page_destroy(ui.ctx,page)!=VISE_OK;
-        if (!cleanup) { page=0; rows={}; }
+        const auto rc=page ? ui.settings_page_destroy(ui.ctx,page) : VISE_OK;
+        if (rc==VISE_OK || rc==VISE_ERR_NOT_FOUND) {
+            if (rc!=VISE_OK) warning=rc;
+            forgetPage();
+            return;
+        }
+        // Don't orphan a possibly live page. After the automatic retries,
+        // retry on the next selection or at shutdown, not on every tick.
+        cleanup=true;
+        if (destroyRetries==maxRetries) warning=rc;
     }
     void collect() {
         collecting=true;
@@ -64,7 +82,19 @@ struct VisePage {
             if (!rows[i]) continue;
             int32_t value=0,changed=0;
             float unused=0;
-            if (ui.settings_page_row_poll(ui.ctx,rows[i],&value,&unused,&changed)!=VISE_OK) return;
+            const auto rc=ui.settings_page_row_poll(ui.ctx,rows[i],&value,&unused,&changed);
+            if (rc!=VISE_OK) {
+                if ((rc==VISE_ERR_UNAVAILABLE || rc==VISE_ERR_INTERNAL ||
+                     rc==VISE_ERR_OUT_OF_MEMORY) && readRetries<maxRetries) {
+                    ++readRetries;
+                    return;
+                }
+                // Stale row IDs cannot recover. Preserve the last known value
+                // and still collect edits from every other readable row.
+                warning=rc;
+                rows[i]=0;
+                continue;
+            }
             rows[i]=0;
             if (value!=values[i]) {
                 values[i]=value;
@@ -74,6 +104,14 @@ struct VisePage {
         collecting=false;
         release();
     }
+    bool retryPending() {
+        if (collecting) collect();
+        else if (cleanup && destroyRetries<maxRetries) {
+            ++destroyRetries;
+            release();
+        }
+        return collecting || (cleanup && destroyRetries<maxRetries);
+    }
     static void VISE_CALL closed(void* user,uint32_t id) {
         auto& m=*static_cast<VisePage*>(user);
         std::lock_guard lock(m.mutex);
@@ -82,7 +120,11 @@ struct VisePage {
     static int32_t VISE_CALL select(void* user,vise_handle_t) {
         auto& m=*static_cast<VisePage*>(user);
         std::unique_lock lock(m.mutex);
-        if (m.opening || m.collecting || m.cleanup) return 1;
+        if (m.opening || m.collecting) return 1;
+        if (m.cleanup) {
+            m.release();
+            if (m.cleanup) return 1;
+        }
         const bool fresh=!m.page;
         if (fresh && !m.build()) { m.release(); return 1; }
         m.opening=true;
@@ -103,7 +145,12 @@ struct VisePage {
         const auto rc=m.ui.settings_page_open(m.ui.ctx,id);
         lock.lock();
         m.opening=false;
-        if (rc!=VISE_OK && fresh && id==m.page) m.release();
+        if (rc!=VISE_OK && id==m.page) {
+            if (rc==VISE_ERR_NOT_FOUND) {
+                m.warning=rc;
+                m.forgetPage();
+            } else if (fresh) m.release();
+        }
         return 1;
     }
     void stop() {
