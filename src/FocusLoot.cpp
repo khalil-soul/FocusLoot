@@ -2,13 +2,16 @@
 #define WIN32_LEAN_AND_MEAN
 #define _WIN32_WINNT 0x0601
 #include <windows.h>
+#ifdef _MSC_VER
+#include <intrin.h>
+#endif
 #include <atomic>
 #include <cstdio>
 #include <cwchar>
 #include "nativecaller.h"
 #include "Build.h"
 #include "Routing.h"
-#include "Menu.h"
+#include "Controls.h"
 #include "Hotkey.h"
 #include "Layers.h"
 #include "WallQuery.h"
@@ -97,8 +100,17 @@ struct FocusWorld {
     }
 } focusWorld;
 
-__attribute__((noinline)) void onSubmit(void* manager,void* object,const void* raw) noexcept {
+#ifdef _MSC_VER
+__declspec(noinline)
+#else
+__attribute__((noinline))
+#endif
+void onSubmit(void* manager,void* object,const void* raw) noexcept {
+#ifdef _MSC_VER
+    const auto pc=reinterpret_cast<uintptr_t>(_ReturnAddress());
+#else
     const auto pc=reinterpret_cast<uintptr_t>(__builtin_return_address(0));
+#endif
     auto submit=reinterpret_cast<Submit>(trampoline);
     router.dispatch(image+managerRva,pc-reinterpret_cast<uintptr_t>(image),manager,object,raw,submit,modelOf);
 }
@@ -139,7 +151,8 @@ bool keroseneChinese() {
     std::fclose(file);
     return chinese;
 }
-Defaults readSettings() {
+wchar_t settingsPath[MAX_PATH]{};
+Defaults readSettings(wchar_t* destination=nullptr) {
     Defaults config;
     config.hostChinese=keroseneChinese();
     wchar_t path[MAX_PATH]{};
@@ -148,6 +161,8 @@ Defaults readSettings() {
     auto* slash=n && n<MAX_PATH ? std::wcsrchr(path,L'\\') : nullptr;
     if (!slash || slash-path+16>=MAX_PATH) { config.enabled=0; return config; }
     std::wcscpy(slash+1,L"FocusLoot.ini");
+
+    if (destination) std::wcscpy(destination,path);
     auto setting=[&](const wchar_t* name,int def=1) {
         return int(GetPrivateProfileIntW(L"FocusLoot",name,def,path));
     };
@@ -222,7 +237,7 @@ void loadExtras(bool useLayers) {
         : "[FocusLoot] Marker layers unavailable. Using direct lines.");
 }
 bool start() {
-    const auto settings=readSettings();
+    const auto settings=readSettings(settingsPath);
     useWallQuery=settings.wallQuery;
     menu.standalone(settings,GetModuleHandleW(L"Kerosene.asi")!=nullptr);
     if (!validate()) {logLine("[FocusLoot] native build mismatch. Original rendering retained.");return false;}
@@ -311,6 +326,30 @@ extern "C" KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const Keros
 }
 extern "C" KEROSENE_EXPORT void KEROSENE_CALL kerosene_addon_shutdown() {
     nativefocus::menu.stop();
+}
+
+// Called only on VISE script ticks. Do not retain pointers across plugin reloads.
+extern "C" __declspec(dllexport) int focusloot_settings_v1(int32_t* values,uint32_t count,
+                                                         bool* chinese,uint32_t edits) {
+    using namespace nativefocus;
+    if (!values || !chinese || count!=std::size(controls) || !menu.ready ||
+        menu.mode!=Menu::Mode::Standalone || !settingsPath[0]) return 0;
+    *chinese=menu.chinese;
+    uint32_t failed=0;
+    for (unsigned i=0;i<count;++i) {
+        const auto& c=controls[i];
+        auto& current=menu.*c.field;
+        if (!(edits & (1u<<i))) { values[i]=current.load(); continue; }
+        const int value=std::clamp(int(values[i]),c.low,c.high);
+        if (value!=current) {
+            current=value;
+            if (c.row==Menu::Enable) menu.bypass=false;
+        }
+        wchar_t text[16];
+        std::swprintf(text,std::size(text),L"%d",value);
+        if (!WritePrivateProfileStringW(L"FocusLoot",c.key,text,settingsPath)) failed|=1u<<i;
+    }
+    return failed ? -int(failed) : 1;
 }
 
 BOOL WINAPI DllMain(HMODULE module,DWORD reason,LPVOID reserved) {

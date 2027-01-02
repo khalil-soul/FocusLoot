@@ -11,7 +11,13 @@ ROOT = HERE.parent
 
 PLAYER_PED_ID = 0x6471F11FF69D8A77
 HUD_NATIVES = {PLAYER_PED_ID, 0x6C660BB25792A0F9, 0x3374F13934AF2850, 0xF9F0FE6C20641BA6}
-ADDON_EXPORTS = {"kerosene_addon_" + name for name in ("info", "init", "shutdown", "manifest")}
+PLUGIN_EXPORTS = {
+    "kerosene_addon_info", "kerosene_addon_init", "kerosene_addon_shutdown",
+    "kerosene_addon_manifest", "focusloot_settings_v1",
+}
+# build-vise.cmd links the MSVC runtime statically via /MT.
+MSVC_DLLS = {"vicehook.dll", "kernel32.dll"}
+MINGW_DLLS = MSVC_DLLS | {"msvcrt.dll"}
 VICE_IMPORTS = set("""
     scriptRegister scriptUnregister scriptWait nativeInit nativeCall nativeExists
     keyboardHandlerRegister keyboardHandlerUnregister getGameVersion logLine
@@ -152,13 +158,19 @@ def verify_game(pe, timestamp, submit, prefix, checks, sites):
           f"{len(sites)-1} direct calls and 1 clear tail jump")
 
 
+def verify_linkage(imports, exports):
+    require(set(imports) in (MSVC_DLLS, MINGW_DLLS),
+            f"unexpected ASI dependencies: {sorted(imports)}")
+    require(exports == PLUGIN_EXPORTS, f"addon export mismatch: {sorted(exports ^ PLUGIN_EXPORTS)}")
+    used = imports["vicehook.dll"]
+    require(used == VICE_IMPORTS, f"ViceHook import mismatch: {sorted(used ^ VICE_IMPORTS)}")
+    return used
+
+
 def verify_plugin(plugin, loader, checks, sdk_path):
     require(plugin.dll and loader.dll, "expected a DLL for both ASI and ViceHook")
     imports = plugin.imports()
-    require(set(imports) == {"vicehook.dll", "kernel32.dll", "msvcrt.dll"},
-            f"unexpected ASI dependencies: {sorted(imports)}")
-    used = imports["vicehook.dll"]
-    require(used == VICE_IMPORTS, f"ViceHook import mismatch: {sorted(used ^ VICE_IMPORTS)}")
+    used = verify_linkage(imports, plugin.exports())
     available = loader.exports()
     optional = {"layerBegin", "layerEnd", "layerDraw", "layerFree", "inputClaim", "inputRelease"}
     require(all(name.encode() + b"\0" in plugin.data for name in optional),
@@ -166,7 +178,6 @@ def verify_plugin(plugin, loader, checks, sdk_path):
     print(f"INFO {loader.name}: {len(optional & available)}/{len(optional)} optional exports available")
     missing = used - available
     require(not missing, f"missing installed ViceHook exports: {sorted(missing)}")
-    require(plugin.exports() == ADDON_EXPORTS, f"unexpected addon exports: {plugin.exports()}")
     manifest = struct.pack("<4I65s97s33sx", 0x314D414B, 212, 1, 1, b"local.focusloot",
                            "FocusLoot · 专注拾取".encode(), b"3.1.3-test")
     require(manifest in plugin.data, "missing or stale Kerosene addon manifest")
@@ -185,7 +196,7 @@ def verify_plugin(plugin, loader, checks, sdk_path):
     hits = {key for i in range(8)
             for key, in struct.iter_unpack("<Q", data[i:i+(len(data)-i)//8*8]) if key in known}
     require(hits == HUD_NATIVES, f"native ID mismatch: {sorted(map(hex, hits ^ HUD_NATIVES))}")
-    print(f"PASS {plugin.name}: 3 dependencies, {len(used)} installed ViceHook exports, "
+    print(f"PASS {plugin.name}: {len(imports)} dependencies, {len(used)} installed ViceHook exports, "
           f"exact 4 of {len(known)} native IDs, addon ABI 1.1, no legacy scans or map markers")
 
 
